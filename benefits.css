@@ -39,7 +39,7 @@
 @media (max-width: 767px), (max-device-width: 767px) and (pointer: coarse) {
   .site-header { padding: .55rem 1rem; background: #f5f9fceb; }
   .site-header > div { gap: .5rem; }
-  .site-header nav, #diamond-canvas, #hero .hero-sphere-controls, #sphere-readout { display: none; }
+  .site-header nav, #hero .hero-sphere-controls, #sphere-readout { display: none; }
   .site-header [data-consultation] { min-height: 44px; padding: .4rem .65rem; }
   #hero { min-height: 0; padding: 4.75rem 1rem 1.25rem; }
   #hero .hero-layout { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 1rem; }
@@ -55,3 +55,16 @@
   .city-frame { height: clamp(560px, 83svh, 740px); scroll-margin-top: 4rem; }
   .contact-links a { overflow-wrap: anywhere; }
 }
+
+#mobile-burst,.mobile-crystal{display:none}
+@media (max-width:767px), (max-device-width:767px) and (pointer:coarse){
+  #hero .hero-art{height:clamp(220px,64vw,350px);mask-image:none}
+  .hero-art-slot{position:relative;text-align:center}
+  #mobile-burst{display:inline-flex;position:relative;z-index:5;align-items:center;min-height:44px;padding:.5rem 1rem;border:1px solid #16202e55;border-radius:999px;background:#f6fbff;color:#111927;font-weight:650;touch-action:manipulation}
+  .mobile-crystal{display:block;position:absolute;inset:0;pointer-events:none}
+  .webgl-ready .mobile-crystal{display:none}
+  .mobile-crystal span{position:absolute;left:50%;top:51%;width:116px;height:81px;transform:translate(-50%,-50%);clip-path:polygon(19% 2%,81% 2%,100% 32%,50% 98%,0 32%);background:conic-gradient(from 18deg at 50% 35%,#b7c8dd,#f7fcff 36deg,#8195b0 75deg,#eff8ff 109deg,#a6b8cd 153deg,#fff 216deg,#a2b4cb 261deg,#f6fbff 315deg,#b7c8dd)}
+  .mobile-crystal i{position:absolute;left:50%;top:50%;width:35px;height:42px;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--turn));clip-path:polygon(8% 3%,95% 38%,25% 100%);background:linear-gradient(130deg,#fff 5%,#8199b688 36%,#f4fbffdd 38%,#c3def74d 75%,#fff 97%);transition:transform .65s cubic-bezier(.16,.7,.23,1)}
+  .crystal-open .mobile-crystal i{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(calc(var(--turn) + 70deg))}
+}
+@media (prefers-reduced-motion:reduce){.mobile-crystal i{transition:none}}

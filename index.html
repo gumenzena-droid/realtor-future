@@ -147,7 +147,7 @@
 @keyframes author-light{0%,36%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.author-portrait img{transition:none}.author-portrait:hover img{transform:none}.author-portrait::after{animation:none;display:none}}
 </style>
-<link rel="stylesheet" href="reviews.css"><script defer src="reviews.js"></script><script defer src="jarvis.js"></script><script defer src="jarvis-core.js"></script><link rel="stylesheet" href="benefits.css?v=responsive-2"><script defer src="events.js"></script><script defer src="benefits.js"></script></head>
+<link rel="stylesheet" href="reviews.css"><script defer src="reviews.js"></script><script defer src="jarvis.js"></script><script defer src="jarvis-core.js"></script><link rel="stylesheet" href="benefits.css?v=mobile-crystal"><script defer src="events.js"></script><script defer src="benefits.js"></script></head>
 <body>
 
   <!-- Light Studio Dotted Backdrop -->
@@ -223,7 +223,10 @@
         </div>
 
         <!-- Right column spacer reserved for the 3D glass sphere & diamond -->
-        <div id="hero-art" class="hero-art lg:col-span-6 pointer-events-none" aria-hidden="true"></div>
+        <div class="hero-art-slot lg:col-span-6">
+          <div id="hero-art" class="hero-art pointer-events-none" aria-hidden="true"><div class="mobile-crystal"><span></span><i style="--x:65.0px;--y:0.0px;--dx:106.0px;--dy:0.0px;--turn:0deg"></i><i style="--x:56.3px;--y:28.5px;--dx:91.8px;--dy:44.0px;--turn:30deg"></i><i style="--x:32.5px;--y:49.4px;--dx:53.0px;--dy:76.2px;--turn:60deg"></i><i style="--x:0.0px;--y:57.0px;--dx:0.0px;--dy:88.0px;--turn:90deg"></i><i style="--x:-32.5px;--y:49.4px;--dx:-53.0px;--dy:76.2px;--turn:120deg"></i><i style="--x:-56.3px;--y:28.5px;--dx:-91.8px;--dy:44.0px;--turn:150deg"></i><i style="--x:-65.0px;--y:0.0px;--dx:-106.0px;--dy:0.0px;--turn:180deg"></i><i style="--x:-56.3px;--y:-28.5px;--dx:-91.8px;--dy:-44.0px;--turn:210deg"></i><i style="--x:-32.5px;--y:-49.4px;--dx:-53.0px;--dy:-76.2px;--turn:240deg"></i><i style="--x:-0.0px;--y:-57.0px;--dx:-0.0px;--dy:-88.0px;--turn:270deg"></i><i style="--x:32.5px;--y:-49.4px;--dx:53.0px;--dy:-76.2px;--turn:300deg"></i><i style="--x:56.3px;--y:-28.5px;--dx:91.8px;--dy:-44.0px;--turn:330deg"></i></div></div>
+          <button id="mobile-burst" type="button" aria-pressed="false">Раскрыть стекло</button>
+        </div>
       </div>
 
       <!-- Bottom Interactive Bar matching Noomo Labs ("ARE YOU READY..." + "CLICK AND HOLD" + progress pill) -->
@@ -696,11 +699,24 @@
     }
 
     function initDiamondWebGL() {
-      if (matchMedia('(max-width: 767px), (max-device-width: 767px) and (pointer: coarse)').matches) return;
+      const compact = matchMedia('(max-width: 767px), (max-device-width: 767px) and (pointer: coarse)');
+      const art = document.getElementById('hero-art');
+      const mobileBurst = document.getElementById('mobile-burst');
+      let pulse = () => art.classList.toggle('crystal-open');
+      mobileBurst.addEventListener('click', () => {
+        const expanded = pulse();
+        mobileBurst.setAttribute('aria-pressed', String(expanded));
+        mobileBurst.textContent = expanded ? 'Собрать стекло' : 'Раскрыть стекло';
+      });
       if (typeof THREE === 'undefined') return;
       const canvas = document.getElementById('diamond-canvas');
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !compact.matches, alpha: true, powerPreference: compact.matches ? 'low-power' : 'high-performance' });
+      } catch {
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact.matches ? 1.25 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       const scene = new THREE.Scene();
@@ -1047,6 +1063,15 @@
       let isHolding = false;
       let holdProgress = 0; // 0..1
       let burstPulse = 0;
+      let mobileOpen = false;
+      pulse = () => (mobileOpen = !mobileOpen);
+      art.classList.add('webgl-ready');
+      canvas.addEventListener('webglcontextlost', () => {
+        art.classList.remove('webgl-ready');
+        pulse = () => art.classList.toggle('crystal-open');
+        mobileBurst.setAttribute('aria-pressed', 'false');
+        mobileBurst.textContent = 'Раскрыть стекло';
+      }, { once: true });
 
       const updatePointer = (clientX, clientY) => {
         const nx = (clientX / window.innerWidth) * 2 - 1;
@@ -1149,7 +1174,7 @@
         glassSphereGroup.updateMatrixWorld();
 
         const centerProx = isHoveringCenter ? 0.35 : 0.0;
-        const globalTarget = Math.min(2.1, cursorSpeed * 0.9 + centerProx + holdProgress * 1.65 + burstPulse);
+        const globalTarget = Math.min(2.1, cursorSpeed * 0.9 + centerProx + holdProgress * 1.65 + burstPulse + (mobileOpen && compact.matches ? 1.75 : 0));
 
         let avgDisp = 0;
         for (let i = 0; i < glassShards.length; i++) {
